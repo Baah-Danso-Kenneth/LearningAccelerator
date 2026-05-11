@@ -1,0 +1,14 @@
+[project]
+name = "learning-accelerator"
+version = "1.0.0"
+description = "agentic platform for learning "
+readme = "README.md"
+
+authors = [
+    {name = "Kenneth Danso", email = "kwadwobaahdanso@gamil.com"},
+    {name = "Michael Mireku", email = "kojodon122@gamil.com" }
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+

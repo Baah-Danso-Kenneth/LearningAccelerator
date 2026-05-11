@@ -29,7 +29,7 @@ class Topic:
             title=data["title"],
             description=data["description"],
             estimated_minutes=data["estimated_minutes"],
-            prerequisites_data = data.get("prerequisites", []),
+            prerequisites = data.get("prerequisites", []),
             status=data.get("status", "pending")
         )
     
@@ -84,45 +84,39 @@ class AgentState(TypedDict):
 
 
 
-    def initial_state(
-            goal: str,
-            session_id: str,
-            study_materials_path: str = "Study_materials/sample_notes",
-    ) -> dict:
-        """Create the initial state for a new study session."""
-        return {
-            "messages": [],
-            "session_id": session_id,
-            "goal": goal,
-            "roadmap": None,
-            "approved": False,
-            "current_topic_index": 0,
-            "quiz_results":[],
-            "weak_areas": [],
-            "study_materials_path": study_materials_path,
-            "error": None
+def initial_state(goal: str,session_id: str, study_materials_path: str = "Study_materials/sample_notes",) -> dict:
+    """Create the initial state for a new study session."""
+    return {
+        "messages": [],
+        "session_id": session_id,
+        "goal": goal,
+        "roadmap": None,
+        "approved": False,
+        "current_topic_index": 0,
+        "quiz_results":[],
+        "weak_areas": [],
+        "study_materials_path": study_materials_path,
+        "error": None
         }
     
-    def get_current_topic(state: dict) -> Topic | None:
-        """Get the topic currently being studied, or None if done."""
-        roadmap = state.get("roadmap")
-        if roadmap is None:
-            return None
-        idx = state.get("current_topic_index", 0)
-        if idx >= len(roadmap.topics):
-            return None
+
+def get_current_topic(state: dict) -> Topic | None:
+    """Get the topic currently being studied, or None if done."""
+    roadmap = state.get("roadmap")
+    if roadmap is None:
+        return None
+    idx = state.get("current_topic_index", 0)
+    if idx >= len(roadmap.topics):
+        return None
         
-        return roadmap.topics[idx]
+    return roadmap.topics[idx]
     
 
-    def session_is_complete(state: dict) -> bool:
-        """True when all topics have been studied"""
-        roadmap = state.get("roadmap")
+def session_is_complete(state: dict) -> bool:
+    """True when all topics have been studied"""
+    roadmap = state.get("roadmap")
 
-        if roadmap is None:
-            return True
-        idx = state.get("current_topic_index", 0)
-        return idx >= len(roadmap.topics)
-    
-
-    
+    if roadmap is None:
+        return True
+    idx = state.get("current_topic_index", 0)
+    return idx >= len(roadmap.topics)
