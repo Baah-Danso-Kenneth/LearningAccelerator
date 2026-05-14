@@ -47,6 +47,26 @@ class StudyRoadmap:
     
 
 @dataclass
+class QuizQuestion:
+    """
+    One question within a quiz, with the user's answer and grading.
+
+    The Quiz Generator creates these.
+    The Progress Coach reads them to identify weak areas.
+    """
+    question: str
+    expected_answer: str
+
+    user_answer: str = ""
+    correct: bool = False
+    feedback: str = ""
+    score: float = 0.0
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+@dataclass
 class QuizResult:
     """The complete result of one quiz session on a single topic."""
     topic: str
@@ -55,9 +75,42 @@ class QuizResult:
     weak_areas: list[str]
     timestamp: str = ""
 
+    def to_dict(self) -> dict:
+        return {
+            "topic": self.topic,
+            "score": self.score,
+            "weak_areas": self.weak_areas,
+            "timestamp": self.timestamp,
+            "questions": [q.to_dict() for q in self.questions]
+        }
+    
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "QuizResult":
+        """
+        Reconstruct from a plain dict.
+
+        Called when LangGraph deserializes quiz_results from a SQLite
+        checkpoint as a raw dict (msgpack round-trip). This happens when 
+        resuming a crashed or interrupted session.
+        """
+
+        return cls(
+            topic=data.get("topic", ""),
+            questions=[],
+            score=float(data.get("score",0.0)),
+            weak_areas = data.get("weak_areas", []),
+            timestamp=data.get("timestamp", ""),
+        )
+    
 
     def passed(self) -> bool:
+        """A score of 0.5 or above is considered a pass."""
         return self.score >= 0.5
+    
+    def strong_pass(self)-> bool:
+        """A score of 0.75 or above, ready to move to next topic."""
+        return self.score >= 0.75
     
 
 class AgentState(TypedDict):
@@ -120,3 +173,5 @@ def session_is_complete(state: dict) -> bool:
         return True
     idx = state.get("current_topic_index", 0)
     return idx >= len(roadmap.topics)
+
+
